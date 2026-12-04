@@ -4,10 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mawaru</title>
+<!-- Aplica el tema guardado antes del primer paint (sin parpadeo). Oscuro por defecto. -->
+<script>
+  try { if (localStorage.getItem('mawaru-theme') === 'light') { document.documentElement.classList.add('light'); } } catch (e) {}
+</script>
 </head>
 <body>
 <aside>
-  <h1>Mawaru</h1>
+  <div class="brand-row">
+    <h1>Mawaru</h1>
+    <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a tema claro" title="Cambiar tema">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+  </div>
   <div class="proj">
     <input id="projName" value="Sin título" aria-label="Nombre del proyecto">
     <div class="row">
@@ -39,7 +49,7 @@
     <label>Vista de edición (V) <input id="editView" type="checkbox"></label>
     <div class="seg"><button data-mode="translate">Mover (W)</button><button data-mode="rotate" class="active">Rotar (E)</button></div>
     <div class="xyz">
-      <span></span><b style="color:#ff5d5d">X</b><b style="color:#5dd35d">Y</b><b style="color:#5d8bff">Z</b>
+      <span></span><b class="ax-x">X</b><b class="ax-y">Y</b><b class="ax-z">Z</b>
       <span>Pos</span><input id="px" type="number" step="0.1"><input id="py" type="number" step="0.1"><input id="pz" type="number" step="0.1">
       <span>Rot°</span><input id="rx" type="number" step="5"><input id="ry" type="number" step="5"><input id="rz" type="number" step="5">
     </div>
@@ -139,7 +149,7 @@
       <button id="fitView" title="Encuadrar todos los dispositivos en la vista actual (F)">Encuadrar todo</button>
       <span class="spacer"></span>
       <label>Easing <select id="ease"></select></label>
-      <svg id="curve" viewBox="-4 -10 52 50"><path id="curvePath" fill="none" stroke="#5b8cff" stroke-width="2.5"/></svg>
+      <svg id="curve" viewBox="-4 -10 52 50"><path id="curvePath" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
     </div>
     <div id="track"><div id="ruler"></div><div id="playhead"></div></div>
   </div>

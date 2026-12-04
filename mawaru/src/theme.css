@@ -1,0 +1,158 @@
+/*
+ * Tokens del sistema de diseño, tomados de kontororu-starter (tokens.yml).
+ *
+ * Igual que en el starter, el tema oscuro es el de por defecto y vive en
+ * :root; la clase `.light` en <html> sólo sobreescribe lo que cambia. Si el
+ * bloque claro nunca se aplica, la interfaz sigue siendo la correcta.
+ *
+ * Regla: ningún hex en styles.css. Si hace falta un color nuevo, va aquí,
+ * con su valor oscuro y su valor claro.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Superficies */
+  --background: #191919;
+  --foreground: #fafafa;
+  --card: #171717;
+  --card-foreground: #fafafa;
+  --popover: #171717;
+  --popover-foreground: #fafafa;
+
+  /* Acentos */
+  --primary: #fafafa;
+  --primary-foreground: #18181b;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+
+  /* Neutrales */
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #d4d4d8;
+
+  /* Sidebar */
+  --sidebar: #171717;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #18181b;
+  --sidebar-border: #27272a;
+
+  /* Estados semánticos */
+  --destructive: #7f1d1d;
+  --destructive-foreground: #fafafa;
+  --warn: #f59e0b;
+  --warn-surface: #451a0333;
+  --success: #10b981;
+  --success-surface: #02251933;
+  --danger: #ef4444;
+  --danger-surface: #45050533;
+
+  /* Marca por defecto del starter (brand.secondary) */
+  --brand-secondary: #6366f1;
+
+  /* Tipografía */
+  --font-sans-stack: "Sansation", system-ui, -apple-system, sans-serif;
+  --font-mono-stack: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radios: base de tokens.yml, derivados como en globals.css */
+  --radius: 0.625rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Espaciado */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+
+  /* Sombras */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.55);
+
+  /* Animaciones */
+  --anim-fast: 150ms;
+  --anim-normal: 300ms;
+  --anim-slow: 500ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ---- Propios de Mawaru (no existen en el starter) ---- */
+  /* Fondo del lienzo alrededor del mockup */
+  --canvas: #0f0f0f;
+  /* Velo de los modales y del splash */
+  --scrim: rgb(0 0 0 / 0.6);
+  /* Botón redondo sobre una miniatura (cerrar, número) */
+  --chip-overlay: rgb(0 0 0 / 0.65);
+  --chip-overlay-foreground: #fafafa;
+  /* Ejes del gizmo: rojo X, verde Y, azul Z */
+  --axis-x: #ff5d5d;
+  --axis-y: #5dd35d;
+  --axis-z: #5d8bff;
+  /* Tablero de ajedrez del fondo transparente */
+  --checker-a: #d9d9de;
+  --checker-b: #ffffff;
+  /* Ilustraciones del splash */
+  --illus-body: #3f3f46;
+  --illus-stroke: #a1a1aa;
+  --illus-screen: var(--brand-secondary);
+  --illus-bg: #111111;
+  /* Scrollbar */
+  --scroll-thumb: #3f3f46;
+  --scroll-thumb-hover: #52525b;
+}
+
+.light {
+  color-scheme: light;
+
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+
+  --primary: #111827;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #111827;
+
+  --sidebar: #fafafa;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-primary: #111827;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-border: #e4e4e7;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --warn-surface: #fffbeb;
+  --success-surface: #ecfdf5;
+  --danger-surface: #fef2f2;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+
+  --canvas: #e4e4e7;
+  --scrim: rgb(0 0 0 / 0.35);
+  --illus-body: #d4d4d8;
+  --illus-stroke: #71717a;
+  --illus-bg: #f4f4f5;
+  --scroll-thumb: #d4d4d8;
+  --scroll-thumb-hover: #a1a1aa;
+}

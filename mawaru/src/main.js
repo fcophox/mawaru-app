@@ -1,4 +1,9 @@
+import '@fontsource/sansation/300.css';
+import '@fontsource/sansation/400.css';
+import '@fontsource/sansation/700.css';
+import './theme.css';
 import './styles.css';
+import './ui/theme-toggle.js';
 import { state, $ } from './state.js';
 import { renderer, scene, rig, camera } from './core/scene.js';
 import { loadPresets } from './core/presets.js';
