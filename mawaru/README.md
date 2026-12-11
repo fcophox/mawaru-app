@@ -66,6 +66,7 @@ src/
     framing.js          encuadre automático (todo el dispositivo en cuadro) y tomas de plantilla
     local-models.js     modelos importados: registro, carga GLB, pantalla/carcasa/cristal por dispositivo
     user-models.js      modelos .glb importados desde la app: análisis, miniatura y almacenamiento en IndexedDB
+    configs-store.js    configuraciones guardadas con nombre, en IndexedDB
     animation.js        interpolación de cámara y dispositivos en un instante t
   ui/                   cada panel con su función init…()
     devices.js          lista de dispositivos, añadir/duplicar/eliminar, selección por clic
@@ -76,6 +77,7 @@ src/
     frame.js            formato (16:9, 9:16, 1:1, 4:5) y fondo
     media.js            imagen o vídeo en pantalla, sincronizado con el timeline
     project.js          guardar/abrir .mawaru.json, autoguardado, deshacer/rehacer, proyecto nuevo
+    configs.js          pestaña «Guardadas»: guardar, listar, aplicar, renombrar y eliminar configuraciones
     splash.js           pantalla de inicio: filtros, buscador, elección del dispositivo e importación de .glb
   export/
     exporter.js         render por fotograma (supersampling + jitter) → MP4 / PNG / ZIP
@@ -86,6 +88,15 @@ tools/                  importación local de presets y modelos, y visor de comp
 ```
 
 Convención: al importarse, los módulos solo declaran cosas; el DOM se conecta en los `init…()`, que `main.js` llama en orden. Así los imports circulares entre paneles son seguros.
+
+## Configuraciones guardadas
+
+La pestaña **Guardadas** del panel lateral guarda la configuración actual con un nombre y la vuelve a aplicar con un clic:
+- **Qué guarda:** los dispositivos (modelo, posición, rotación, escala, color de carcasa y tapa), la cámara y la animación (keyframes y duración), el formato, el fondo (con su imagen, si la tiene) y la apariencia.
+- **Qué no guarda:** las imágenes y vídeos de las pantallas. Al aplicarla, los diseños que tienes cargados pasan a sus dispositivos, en orden. Si la configuración tiene más dispositivos que diseños, los diseños se repiten. El nombre del proyecto no cambia.
+- Aplicar se puede deshacer (⌘Z). Con escenas, se aplica a la escena activa; con **Mismo estilo en todas las escenas** activado, el estilo pasa al resto como con cualquier otro cambio.
+- Guardar con un nombre que ya existe pide confirmación y la reemplaza. Para renombrar o eliminar, pasa el ratón por la tarjeta.
+- Se guardan en el navegador o en la app (IndexedDB, base `mawaru-configs`), así que son de este equipo y de este navegador.
 
 ## Importar tus propios modelos (.glb)
 

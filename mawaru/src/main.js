@@ -23,6 +23,7 @@ import { initScenes, switchScene } from './ui/scenes.js';
 import { registerLocalModels } from './core/local-models.js';
 import { registerUserModels } from './core/user-models.js';
 import { initTabs } from './ui/tabs.js';
+import { initConfigs } from './ui/configs.js';
 import { initExport, exportVideo, exportPNG, exportPNGSequence } from './export/exporter.js';
 
 // Boot order matters: modules only declare things on import; DOM wiring happens here.
@@ -41,6 +42,7 @@ initExport();
 initProject();
 initSplash();
 initScenes(showSplash);
+initConfigs();
 // The canvas starts empty: nothing loads until a device is picked on the start screen
 Object.assign(state, { keyframes: [{ t: 0, q: new THREE.Quaternion(), p: new THREE.Vector3(0, 0, 30), ease: 'mawaru', devices: {} }],
   duration: 4, selected: 0, playing: false });
