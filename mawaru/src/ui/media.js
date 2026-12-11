@@ -121,9 +121,10 @@ function syncStatusUI(){
   const dev = selectedDevice(), phone = !!dev && isPhone(dev.type);
   $('statusRow').hidden = !phone;
   if (!phone) return;
-  const sb = dev.statusBar;
-  $('statusStyle').value = sb.style; $('statusTime').value = sb.time; $('statusTone').value = sb.tone;
-  $('statusOpts').hidden = sb.style === 'off';
+  const sb = dev.statusBar, on = sb.enabled !== false && sb.style !== 'off';
+  $('statusOn').checked = on;
+  $('statusStyle').value = sb.style === 'off' ? 'auto' : sb.style; $('statusTime').value = sb.time; $('statusTone').value = sb.tone;
+  $('statusOpts').hidden = !on;
   $('statusNote').textContent = dev.video ? 'La barra de estado se aplica a imágenes, no a vídeos.' : '';
 }
 
@@ -246,8 +247,10 @@ export function initMedia(){
   const setStatus = (key, value, record = true) => {
     const d = selectedDevice(); if (!d) return;
     d.statusBar = { ...d.statusBar, [key]: value };
+    if (d.statusBar.style === 'off') d.statusBar.style = 'auto';   // early files stored «off» as a style
     refreshStatusBar(d).then(() => { syncScrollUI(); if (record) markChanged(); });
   };
+  $('statusOn').onchange = e => setStatus('enabled', e.target.checked);
   $('statusStyle').onchange = e => setStatus('style', e.target.value);
   $('statusTone').onchange = e => setStatus('tone', e.target.value);
   $('statusTime').oninput = e => setStatus('time', e.target.value, false);

@@ -6,7 +6,8 @@ import { MODELS } from './device-model.js';
 // of the design's top edge (so it reads as part of the app), the status bar drawn on it, and the
 // design below the band. Designs that already include a status bar can turn it off per device.
 
-export const STATUS_DEFAULTS = { style: 'auto', time: '9:41', tone: 'auto' };   // style: auto | ios | android | off
+// enabled: shown or not (the checkbox) · style: auto | ios | android ('off' from early files = disabled)
+export const STATUS_DEFAULTS = { enabled: true, style: 'auto', time: '9:41', tone: 'auto' };
 const MIN_W = 1170, MAX_W = 2048;           // canvas width: enough for crisp text, capped for the GPU
 
 const tagsOf = type => MODELS[type]?.tags ?? (MODELS[type]?.category === 'iphone' ? ['iphone', 'phone'] : []);
@@ -15,7 +16,7 @@ export const isPhone = type => tagsOf(type).includes('phone') && !tagsOf(type).i
 /** 'ios', 'ios-classic' (home-button iPhones), 'android' or null (no status bar). */
 export function resolveStyle(type, statusBar){
   const style = statusBar?.style ?? STATUS_DEFAULTS.style;
-  if (style === 'off' || !isPhone(type)) return null;
+  if (statusBar?.enabled === false || style === 'off' || !isPhone(type)) return null;
   const android = style === 'android' || (style === 'auto' && tagsOf(type).includes('android'));
   if (android) return 'android';
   return /iphone (se|[678])\b/i.test(MODELS[type]?.label ?? '') ? 'ios-classic' : 'ios';

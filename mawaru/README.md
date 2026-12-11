@@ -94,7 +94,8 @@ Convención: al importarse, los módulos solo declaran cosas; el DOM se conecta 
 
 Al poner una imagen en un teléfono, la pantalla muestra arriba una barra de estado: la hora a la izquierda y la cobertura, el Wi-Fi y la batería a la derecha.
 - La franja toma el color del borde superior del diseño, y el diseño empieza debajo de ella. Si el diseño es más alto que el espacio que queda, el control **Scroll pantalla** lo desplaza bajo la barra, que se queda fija.
-- **Barra de estado** (pestaña Dispositivos): *Automática* usa el estilo de Android en los modelos Android y el de iPhone en el resto. En los iPhone con botón de inicio (8, SE) la hora va centrada. *Sin barra* sirve para los diseños que ya traen la suya.
+- **Barra de estado** (pestaña Dispositivos): una casilla la activa o la desactiva en cada teléfono. Está activada por defecto; desactívala en los diseños que ya traen la suya.
+- **Estilo**: *Automático* usa el de Android en los modelos Android y el de iPhone en el resto. En los iPhone con botón de inicio (8, SE) la hora va centrada.
 - **Hora** es editable (9:41 por defecto). **Iconos**: *Automático* los pone blancos sobre fondos oscuros y negros sobre claros.
 - Es por dispositivo y se guarda en el proyecto y en las configuraciones. Solo se aplica a imágenes, no a vídeos, ni a tablets u otros dispositivos.
 

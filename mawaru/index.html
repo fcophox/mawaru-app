@@ -60,13 +60,13 @@
     <button class="wide" id="mediaBtn">Pantalla: imagen o vídeo…</button>
     <input id="mediaFile" type="file" accept="image/*,video/*" hidden>
     <div class="sub" id="statusRow" hidden>
-      <label title="Hora e iconos sobre una franja del color superior de tu diseño">Barra de estado <select id="statusStyle">
-        <option value="auto">Automática</option>
-        <option value="ios">iPhone</option>
-        <option value="android">Android</option>
-        <option value="off">Sin barra</option>
-      </select></label>
+      <label title="Hora e iconos sobre una franja del color superior de tu diseño. Desactívala si tu diseño ya trae la suya.">Barra de estado <input id="statusOn" type="checkbox" checked></label>
       <div class="sub" id="statusOpts">
+        <label>· Estilo <select id="statusStyle">
+          <option value="auto">Automático</option>
+          <option value="ios">iPhone</option>
+          <option value="android">Android</option>
+        </select></label>
         <label>· Hora <input id="statusTime" class="status-time" maxlength="8" autocomplete="off" spellcheck="false"></label>
         <label title="Automático: blancos sobre fondos oscuros y negros sobre claros">· Iconos <select id="statusTone">
           <option value="auto">Automático</option>
