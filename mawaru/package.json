@@ -16,6 +16,7 @@
     "presets": "python3 tools/extract-presets.py",
     "desktop": "vite build && electron .",
     "desktop:dev": "MAWARU_DEV_URL=http://127.0.0.1:5173 electron .",
+    "desktop:update": "bash tools/update-desktop-app.sh",
     "dist:mac": "vite build && electron-builder --mac --universal",
     "desktop:link-models": "mkdir -p \"$HOME/Library/Application Support/Mawaru\" && ln -sfn \"$PWD/local-models\" \"$HOME/Library/Application Support/Mawaru/local-models\"",
     "icon": "electron tools/render-icon.cjs",

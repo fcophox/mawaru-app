@@ -22,11 +22,13 @@ npm run dev        # http://127.0.0.1:5173
 ```bash
 npm run desktop       # compila y abre Mawaru en su propia ventana
 npm run desktop:dev   # igual, pero cargando el servidor de Vite (antes, npm run dev)
+npm run desktop:update  # recompila y sustituye ~/Desktop/Mawaru.app (añade -- --open para abrirla)
 npm run dist:mac      # genera release/Mawaru-<versión>-universal.dmg (Apple Silicon + Intel, ~230 MB)
 npm run dist:mac:arm64  # solo Apple Silicon, ~120 MB: más rápido para probar
 npm run icon          # vuelve a generar build/icon.png desde build/icon.svg
 ```
 
+- **`npm run desktop:update`** ([tools/update-desktop-app.sh](tools/update-desktop-app.sh)) genera la app solo para el procesador de este Mac y la copia al Escritorio. Funciona desde cualquier carpeta y usa las versiones de Vite y electron-builder del proyecto, sin `npx`. Si la app está abierta, la cierra y la vuelve a abrir al terminar. Si el enlace a los modelos falta o está roto, lo rehace hacia `local-models/`. Para otra carpeta de destino: `MAWARU_APP_DIR=~/Applications npm run desktop:update`.
 - La app carga `dist/` desde un esquema propio (`app://mawaru`), registrado como contexto seguro, así que la exportación con WebCodecs funciona igual que en `127.0.0.1`. El código está en `electron/main.cjs`.
 - **Modelos:** el `.dmg` no incluye `local-models/`. La app los busca, en orden, en `$MAWARU_MODELS`, en `~/Library/Application Support/Mawaru/local-models` y, sin empaquetar, en el `local-models/` del repo. `npm run desktop:link-models` enlaza el del repo a la carpeta de la app. **Archivo → Mostrar carpeta de modelos** abre esa carpeta.
 - Guardar y exportar abren el diálogo nativo de «Guardar como». El menú **Archivo** tiene Nuevo (⌘N), Abrir (⌘O) y Guardar (⌘S).
