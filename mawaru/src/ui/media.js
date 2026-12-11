@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { state, $ } from '../state.js';
 import { stage } from '../core/scene.js';
 import { placeholderTexture } from '../core/device-model.js';
+import { resolveStyle, isPhone, statusTexture, composeScreen } from '../core/status-bar.js';
 import { devices, selectedDevice, renderDeviceList, deviceAt, selectDevice } from './devices.js';
 import { renderTimeline } from './timeline.js';
 import { markChanged, openProjectFile, projStatus } from './project.js';
@@ -32,17 +33,44 @@ export function addImage(dataURL){
   return id;
 }
 
-// Screen image of one device (null = placeholder), cropped to that model's screen like object-fit: cover
+// Screen image of one device (null = placeholder), cropped to that model's screen like object-fit: cover.
+// On phones with a status bar the texture is a composed canvas instead (dev.composite): band + bar + design.
 export function showImageId(dev, id){
   dev.imageId = id && images.has(id) ? id : null;
-  if (!dev.imageId) { dev.screenMat.map = placeholderTexture(dev.screenAspect); dev.screenMat.needsUpdate = true; return Promise.resolve(); }
+  if (!dev.imageId) { dev.composite = null; dev.screenMat.map = placeholderTexture(dev.screenAspect); dev.screenMat.needsUpdate = true; return Promise.resolve(); }
   return new THREE.TextureLoader().loadAsync(images.get(dev.imageId)).then(tex => {
     if (dev.imageId !== id || dev.video) { tex.dispose(); return; }     // replaced while loading
-    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    coverUV(tex, tex.image.width / tex.image.height, dev.screenAspect, dev.screenScroll);
-    dev.screenMat.map = tex; dev.screenMat.needsUpdate = true;
+    // read the style now, not when the load started: the model or the bar may have changed meanwhile
+    const style = resolveStyle(dev.type, dev.statusBar);
+    if (style) {
+      const img = tex.image; tex.dispose();
+      const { tex: ct, overflows } = statusTexture(img, { screenAspect: dev.screenAspect, style, statusBar: dev.statusBar, scroll: dev.screenScroll });
+      dev.composite = { img, tex: ct, style, overflows };
+      dev.screenMat.map = ct;
+    } else {
+      dev.composite = null;
+      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+      coverUV(tex, tex.image.width / tex.image.height, dev.screenAspect, dev.screenScroll);
+      dev.screenMat.map = tex;
+    }
+    dev.screenMat.needsUpdate = true;
     if (dev === selectedDevice()) syncScrollUI();
   });
+}
+
+// Redraws the composed screen in place (scroll, clock or tone changed): no reload, no new texture
+function recompose(dev){
+  const c = dev.composite;
+  c.overflows = composeScreen(c.img, { screenAspect: dev.screenAspect, style: c.style, statusBar: dev.statusBar, scroll: dev.screenScroll }, c.tex.image).overflows;
+  c.tex.needsUpdate = true;
+}
+
+/** After the status bar settings of a device change. */
+export function refreshStatusBar(dev){
+  if (dev.video || !dev.imageId) return Promise.resolve();
+  const style = resolveStyle(dev.type, dev.statusBar);
+  if (dev.composite && style === dev.composite.style) { recompose(dev); return Promise.resolve(); }
+  return showImageId(dev, dev.imageId);         // turned on/off or changed style: rebuild the texture
 }
 
 // After a model change: put the same image/video on the new screen material, re-cropped
@@ -69,12 +97,15 @@ export function coverUV(tex, ia, fa, scroll = 0){
 // ---- Screen scroll: per device, for designs taller than the screen ----
 const mediaAspect = dev => dev.video ? dev.video.el.videoWidth / dev.video.el.videoHeight
   : dev.imageId && dev.screenMat.map?.image?.width ? dev.screenMat.map.image.width / dev.screenMat.map.image.height : null;
-export const screenOverflows = dev => { const ia = mediaAspect(dev); return !!ia && ia < dev.screenAspect - 1e-3; };
+export const screenOverflows = dev => {
+  if (dev.composite && !dev.video) return dev.composite.overflows;
+  const ia = mediaAspect(dev); return !!ia && ia < dev.screenAspect - 1e-3;
+};
 
 export function setScreenScroll(dev, v){
   dev.screenScroll = THREE.MathUtils.clamp(+v || 0, 0, 1);
-  const ia = mediaAspect(dev);
-  if (ia) coverUV(dev.screenMat.map, ia, dev.screenAspect, dev.screenScroll);
+  if (dev.composite && !dev.video) recompose(dev);
+  else { const ia = mediaAspect(dev); if (ia) coverUV(dev.screenMat.map, ia, dev.screenAspect, dev.screenScroll); }
   if (dev === selectedDevice()) syncScrollUI();
 }
 
@@ -82,6 +113,18 @@ export function syncScrollUI(){
   const dev = selectedDevice();
   $('scrollRow').hidden = !dev || !screenOverflows(dev);
   if (dev) $('screenScroll').value = dev.screenScroll ?? 0;
+  syncStatusUI();
+}
+
+// Status bar controls: only for phones; they apply to images (videos keep their own frame)
+function syncStatusUI(){
+  const dev = selectedDevice(), phone = !!dev && isPhone(dev.type);
+  $('statusRow').hidden = !phone;
+  if (!phone) return;
+  const sb = dev.statusBar;
+  $('statusStyle').value = sb.style; $('statusTime').value = sb.time; $('statusTone').value = sb.tone;
+  $('statusOpts').hidden = sb.style === 'off';
+  $('statusNote').textContent = dev.video ? 'La barra de estado se aplica a imágenes, no a vídeos.' : '';
 }
 
 export function addVideo(blob, name){
@@ -199,6 +242,17 @@ export function initMedia(){
     state.duration = Math.max(v.el.duration, state.keyframes[state.keyframes.length - 1].t);
     renderTimeline(); markChanged();
   };
+  // status bar: style / tone apply at once; the clock on every keystroke, recorded on change
+  const setStatus = (key, value, record = true) => {
+    const d = selectedDevice(); if (!d) return;
+    d.statusBar = { ...d.statusBar, [key]: value };
+    refreshStatusBar(d).then(() => { syncScrollUI(); if (record) markChanged(); });
+  };
+  $('statusStyle').onchange = e => setStatus('style', e.target.value);
+  $('statusTone').onchange = e => setStatus('tone', e.target.value);
+  $('statusTime').oninput = e => setStatus('time', e.target.value, false);
+  $('statusTime').onchange = () => markChanged();
+  $('statusTime').onkeydown = e => e.stopPropagation();          // typing must not reach the editor shortcuts
   $('screenScroll').oninput = e => { const d = selectedDevice(); if (d) setScreenScroll(d, e.target.value); };
   $('screenScroll').addEventListener('change', () => markChanged());
   $('removeMedia').onclick = () => { const d = selectedDevice(); if (!d) return; stopVideo(d); showImageId(d, null); renderDeviceList(); markChanged(); };

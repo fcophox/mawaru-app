@@ -179,6 +179,13 @@ aside label[hidden] { display:none; }
 .xyz input::-webkit-inner-spin-button { display:none; }
 .xyz input { -moz-appearance:textfield; }
 .xyz span { color:var(--muted-foreground); font-size:11px; }
+/* barra de estado de los teléfonos */
+aside label > .status-time {
+  width:76px; min-height:28px; padding:4px 8px; text-align:center; font:12px var(--font-mono-stack);
+  background:var(--background); color:var(--foreground); border:1px solid var(--input); border-radius:var(--radius-md); box-shadow:var(--shadow-sm);
+}
+aside label > .status-time:focus-visible { border-color:var(--ring); }
+#statusNote:empty { display:none; }
 .xyz b { text-align:center; font-size:10px; font-weight:700; }
 .xyz .ax-x { color:var(--axis-x); } .xyz .ax-y { color:var(--axis-y); } .xyz .ax-z { color:var(--axis-z); }
 
