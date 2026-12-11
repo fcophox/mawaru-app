@@ -96,17 +96,20 @@ input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
 input[type=color]::-webkit-color-swatch { border:0; border-radius:calc(var(--radius-sm) - 2px); }
 
 /* ================================================================
- * Panel lateral de opciones (derecha)
+ * Panel lateral de opciones (izquierda)
+ * Orden de las columnas: opciones · lienzo · escenas
  * ================================================================ */
 aside {
-  order:2; width:20%; min-width:270px; flex:none;
+  order:0; width:20%; min-width:270px; flex:none;
   display:flex; flex-direction:column; gap:12px;
   padding:16px 14px; overflow-y:auto; overflow-x:hidden;
   background:var(--sidebar); color:var(--sidebar-foreground);
-  border-left:1px solid var(--sidebar-border);
+  border-right:1px solid var(--sidebar-border);
 }
 .brand-row { display:flex; align-items:center; gap:8px; }
 .brand-row h1 { flex:1; }
+/* el icono trae el margen de la rejilla de macOS (824 de 1024 px): se recorta para que el azulejo llene la caja */
+.brand-icon { width:28px; height:28px; flex:none; object-fit:cover; object-position:center; transform:scale(1.22); margin:0 2px 0 0; }
 .icon-btn {
   display:inline-flex; align-items:center; justify-content:center;
   width:30px; height:30px; padding:0; flex:none;
@@ -184,7 +187,7 @@ aside label[hidden] { display:none; }
 /* ================================================================
  * Lienzo y línea de tiempo
  * ================================================================ */
-#stage { flex:1; display:flex; flex-direction:column; min-width:0; }
+#stage { order:1; flex:1; display:flex; flex-direction:column; min-width:0; }
 #viewport { flex:1; position:relative; min-height:0; background:var(--canvas); overflow:hidden; }
 #viewport canvas { display:block; touch-action:none; position:absolute; border-radius:2px; box-shadow:0 0 0 1px var(--border), var(--shadow-lg); }
 #viewport.transparent canvas { background:repeating-conic-gradient(var(--checker-a) 0 25%, var(--checker-b) 0 50%) 0 0/20px 20px; }
@@ -392,12 +395,12 @@ aside label[hidden] { display:none; }
 .import-foot button { min-height:34px; padding:7px 14px; }
 
 /* ================================================================
- * Panel de escenas (izquierda del lienzo)
+ * Panel de escenas (derecha del lienzo)
  * ================================================================ */
 #scenesPanel {
-  order:0; width:212px; flex:none; min-height:0;
+  order:2; width:212px; flex:none; min-height:0;
   display:flex; flex-direction:column; gap:10px; padding:14px 10px;
-  background:var(--sidebar); color:var(--sidebar-foreground); border-right:1px solid var(--sidebar-border);
+  background:var(--sidebar); color:var(--sidebar-foreground); border-left:1px solid var(--sidebar-border);
 }
 #scenesPanel[hidden] { display:none; }
 .scenes-head { display:flex; align-items:center; gap:6px; }
