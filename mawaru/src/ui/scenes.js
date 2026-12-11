@@ -28,7 +28,7 @@ const THUMB_W = 384;
 export const scenesDeviceType = () => scenes.length ? (scenes[current].data.devices[0]?.type ?? null) : null;
 
 // Small picture of what the viewport shows now (rendered synchronously: no flash on screen)
-function captureThumb(){
+export function captureThumb(){
   if (!state.viewDirty) apply(state.currentTime);
   updateShadowCatcher();
   const vis = gizmoHelper.visible;

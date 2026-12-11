@@ -119,6 +119,37 @@ function restore(s){
   return Promise.all(pending);
 }
 
+// ---- Saved configurations: the look of a project without its content ----
+// A configuration keeps the devices (model, pose, case colour, lid), the timeline (camera and
+// animation), the format, the background and the look. It leaves out the screen images and videos:
+// applying it puts the designs loaded now on its devices, in order, so it adapts to the content.
+const MEDIA_KEYS = ['screenImage', 'screenVideo', 'screenScroll', 'video'];
+const withoutMedia = d => Object.fromEntries(Object.entries(d).filter(([k]) => !MEDIA_KEYS.includes(k)));
+
+export function captureConfiguration(){
+  const s = snapshot();
+  const config = { devices: s.devices.map(withoutMedia), selectedDevice: s.selectedDevice, timeline: s.timeline,
+    camera: s.camera, format: s.format, background: s.background, look: s.look };
+  // the background image travels with the configuration: the session's image store is not persistent
+  const bgImage = s.background.type === 'image' && images.get(s.background.imageId) || null;
+  if (!bgImage) config.background.imageId = null;
+  return { config, bgImage };
+}
+
+/** Applies a saved configuration to the open project, keeping its designs. Undoable. */
+export async function applyConfiguration({ config, bgImage }){
+  await Promise.all([...new Set(config.devices.map(d => d.type).filter(isLocal))].map(t => ensureModel(t).catch(() => {})));
+  if (bgImage && config.background?.imageId) images.set(config.background.imageId, bgImage);
+  const cur = snapshot();
+  // the designs on screen now, in device order; with more devices than designs they repeat
+  const media = cur.devices.filter(d => d.screenImage || d.screenVideo)
+    .map(d => Object.fromEntries(MEDIA_KEYS.map(k => [k, d[k]])));
+  const c = structuredClone(config);
+  await restore({ ...c, app: APP_ID, version: 4, name: cur.name,
+    devices: c.devices.map((d, i) => ({ ...d, ...(media.length ? media[i % media.length] : { screenImage: null, screenVideo: null }) })) });
+  markChanged();
+}
+
 // history holds JSON strings so equal states are cheap to detect
 let history = [], historyIndex = -1;
 export const historyInfo = () => ({ length: history.length, index: historyIndex });

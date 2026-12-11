@@ -40,6 +40,7 @@
     <button class="tab" id="tab-look" role="tab" aria-controls="panel-look" aria-selected="false" tabindex="-1"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg>Apariencia</button>
     <button class="tab" id="tab-camera" role="tab" aria-controls="panel-camera" aria-selected="false" tabindex="-1"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Presets de cámara</button>
     <button class="tab" id="tab-export" role="tab" aria-controls="panel-export" aria-selected="false" tabindex="-1"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4.5 4.5L12 3l4.5 4.5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Exportar</button>
+    <button class="tab" id="tab-configs" role="tab" aria-controls="panel-configs" aria-selected="false" tabindex="-1"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Guardadas</button>
   </div>
   <section class="tabpanel" id="panel-devices" role="tabpanel" aria-labelledby="tab-devices" tabindex="0">
     <div class="devlist" id="deviceList"></div>
@@ -132,6 +133,16 @@
       <div class="muted" id="scenesExportInfo"></div>
       <button class="wide" id="exportScenes">Exportar todas las escenas (PNG · ZIP)</button>
     </div>
+  </section>
+  <section class="tabpanel" id="panel-configs" role="tabpanel" aria-labelledby="tab-configs" tabindex="0" hidden>
+    <div class="cfg-save">
+      <input id="cfgName" maxlength="60" aria-label="Nombre de la configuración" autocomplete="off">
+      <button id="cfgSave" title="Guarda la configuración actual con este nombre">Guardar</button>
+    </div>
+    <div class="muted">Guarda los dispositivos, la cámara y la animación, el formato, el fondo y la apariencia. Al aplicarla, tus diseños pasan a sus pantallas.</div>
+    <div id="cfgStatus" class="muted" role="status"></div>
+    <ul class="cfg-list" id="cfgList" aria-label="Configuraciones guardadas"></ul>
+    <div class="cfg-empty" id="cfgEmpty">Aún no has guardado ninguna configuración. Ponle un nombre y pulsa <b>Guardar</b>.</div>
   </section>
 </aside>
 <nav id="scenesPanel" aria-label="Escenas" hidden>
