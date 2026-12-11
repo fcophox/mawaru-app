@@ -11,6 +11,7 @@ import { images, videos, showImageId, showVideoId, stopVideo, setScreenScroll, b
 import { look, LOOK_DEFAULTS, ENVIRONMENTS, applyLook, applyEnvironment } from './look.js';
 import { bg, BG_DEFAULTS, FORMATS, applyBackground, setFormat } from './frame.js';
 import { renderTimeline } from './timeline.js';
+import { STATUS_DEFAULTS } from '../core/status-bar.js';
 import { scenesFileData, sceneImageIds, setScenesFromFile, sceneChanged, syncSceneDevices } from './scenes.js';
 
 // ---- Project: save / open (.json), autosave, undo / redo ----
@@ -41,7 +42,8 @@ export function snapshot(){
         position: p.toArray().map(v => round(v)),
         rotation: [e.x, e.y, e.z].map(v => round(v)),
         scale: round(s, 3), caseColor: d.caseColor,
-        screenImage: d.imageId, screenVideo: d.videoId, screenScroll: round(d.screenScroll ?? 0, 4), video: { ...d.opts } };
+        screenImage: d.imageId, screenVideo: d.videoId, screenScroll: round(d.screenScroll ?? 0, 4), video: { ...d.opts },
+        statusBar: { ...d.statusBar } };
     }),
     selectedDevice: state.selDevice,
     camera: { fov: camera.fov },
@@ -86,13 +88,16 @@ function restore(s){
     d.caseColor = sd.caseColor ?? MODELS[type].caseColor; d.setCaseColor(d.caseColor);
     Object.assign(d.opts, { loop: true, audio: true }, sd.video ?? {});
     d.screenScroll = sd.screenScroll ?? 0;          // per device: never shared with the other devices or scenes
+    const prevBar = JSON.stringify(d.statusBar);
+    d.statusBar = { ...STATUS_DEFAULTS, ...(sd.statusBar ?? {}) };
+    const barChanged = JSON.stringify(d.statusBar) !== prevBar;
     const wantVideo = sd.screenVideo && videos.has(sd.screenVideo) ? sd.screenVideo : null;
     if (sd.screenVideo && !wantVideo) missingVideo = true;
     if (wantVideo) { if (wantVideo !== d.videoId) pending.push(showVideoId(d, wantVideo).catch(() => {})); }
     else {
       const hadVideo = !!d.video; stopVideo(d);
       const wantImage = sd.screenImage && images.has(sd.screenImage) ? sd.screenImage : null;
-      if (hadVideo || wantImage !== d.imageId || d.imageId === undefined) pending.push(showImageId(d, wantImage).catch(() => {}));
+      if (hadVideo || wantImage !== d.imageId || d.imageId === undefined || barChanged) pending.push(showImageId(d, wantImage).catch(() => {}));
     }
   });
   for (const d of devices) setScreenScroll(d, d.screenScroll);   // screens whose media was kept: re-crop

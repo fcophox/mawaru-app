@@ -3,6 +3,7 @@ import { state, $ } from '../state.js';
 import { scene, renderer, camera } from '../core/scene.js';
 import { MODELS, buildDeviceMesh } from '../core/device-model.js';
 import { ensureModel, localTypes, hasFolderModels } from '../core/local-models.js';
+import { STATUS_DEFAULTS } from '../core/status-bar.js';
 import { apply, poseOf, clonePose } from '../core/animation.js';
 import { stopVideo, showVideoId, showImageId, syncVideoUI, refitScreen } from './media.js';
 import { applyLook, syncLookUI } from './look.js';
@@ -31,7 +32,7 @@ export function createDevice({ type = 'iphone', position = [0, 0, 0], rotation =
   const model = MODELS[type];
   caseColor ??= model.caseColor;
   const dev = { uid: 'd' + Math.random().toString(36).slice(2, 8), type, lidAngle, animated: false, base: null, caseColor,
-    imageId: null, videoId: null, video: null, screenScroll: 0, opts: { loop: true, audio: true } };
+    imageId: null, videoId: null, video: null, screenScroll: 0, opts: { loop: true, audio: true }, statusBar: { ...STATUS_DEFAULTS } };
   attachMesh(dev, buildDeviceMesh(type, caseColor));
   dev.group.position.fromArray(position); dev.group.rotation.set(...rotation); dev.group.scale.setScalar(scale ?? model.defaultScale);
   devices.push(dev);
@@ -150,6 +151,7 @@ export function initDevices(){
       scale: g.scale.x, caseColor: src.caseColor, lidAngle: src.lidAngle });
     Object.assign(dev.opts, src.opts);
     dev.screenScroll = src.screenScroll;
+    dev.statusBar = { ...src.statusBar };
     if (src.videoId) showVideoId(dev, src.videoId); else showImageId(dev, src.imageId);
     applyLook(); selectDevice(devices.length - 1); markChanged();
   };

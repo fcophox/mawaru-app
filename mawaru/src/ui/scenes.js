@@ -6,6 +6,7 @@ import { apply } from '../core/animation.js';
 import { frameRig } from '../core/framing.js';
 import { MODELS, placeholderTexture } from '../core/device-model.js';
 import { ensureModel } from '../core/local-models.js';
+import { resolveStyle, statusTexture } from '../core/status-bar.js';
 import { devices, selectedDevice, setDeviceType, setLidAngle, renderDeviceList, createDevice, disposeDevice } from './devices.js';
 import { gizmoHelper, editViewEl } from './transform.js';
 import { updateShadowCatcher, applyLook, LOOK_DEFAULTS } from './look.js';
@@ -162,7 +163,7 @@ async function refreshOtherThumbs(){
   if (seq !== thumbSeq || busy || !scenes.length || !devices.length) return;
   const live = devices.slice(), first = live[0];
   const saved = live.map(d => ({ p: d.group.position.clone(), visible: d.group.visible, map: d.screenMat.map }));
-  const temps = [];
+  const temps = [], oneOff = [];
   try {
     scenes.forEach((s, j) => {
       if (j === current) return;
@@ -178,14 +179,19 @@ async function refreshOtherThumbs(){
         d.group.visible = !!x;
         if (!x) return;
         d.group.position.fromArray(x.position);
-        const tex = x.screenImage && texReady.get(x.screenImage);
-        if (tex) coverUV(tex, tex.image.width / tex.image.height, d.screenAspect, x.screenScroll ?? 0);
+        let tex = x.screenImage && texReady.get(x.screenImage);
+        const style = tex && resolveStyle(d.type, x.statusBar);
+        if (style) {           // phone with status bar: a one-off composed texture, freed after the thumbnail
+          tex = statusTexture(tex.image, { screenAspect: d.screenAspect, style, statusBar: x.statusBar, scroll: x.screenScroll ?? 0 }).tex;
+          oneOff.push(tex);
+        } else if (tex) coverUV(tex, tex.image.width / tex.image.height, d.screenAspect, x.screenScroll ?? 0);
         d.screenMat.map = tex || placeholderTexture(d.screenAspect); d.screenMat.needsUpdate = true;
       });
       s.thumb = captureThumb();
     });
   } finally {
     temps.forEach(disposeDevice);
+    oneOff.forEach(t => t.dispose());
     live.forEach((d, i) => { d.group.position.copy(saved[i].p); d.group.visible = saved[i].visible; d.screenMat.map = saved[i].map; d.screenMat.needsUpdate = true; });
     updateShadowCatcher();
   }

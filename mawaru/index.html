@@ -59,6 +59,23 @@
     <div class="row2"><button class="wide" id="resetDevice" title="Posición y rotación a cero">Restablecer</button><button class="wide" id="centerView" title="Restablece el dispositivo y lo encuadra de frente, centrado (C)">Centrar vista (C)</button></div>
     <button class="wide" id="mediaBtn">Pantalla: imagen o vídeo…</button>
     <input id="mediaFile" type="file" accept="image/*,video/*" hidden>
+    <div class="sub" id="statusRow" hidden>
+      <label title="Hora e iconos sobre una franja del color superior de tu diseño">Barra de estado <select id="statusStyle">
+        <option value="auto">Automática</option>
+        <option value="ios">iPhone</option>
+        <option value="android">Android</option>
+        <option value="off">Sin barra</option>
+      </select></label>
+      <div class="sub" id="statusOpts">
+        <label>· Hora <input id="statusTime" class="status-time" maxlength="8" autocomplete="off" spellcheck="false"></label>
+        <label title="Automático: blancos sobre fondos oscuros y negros sobre claros">· Iconos <select id="statusTone">
+          <option value="auto">Automático</option>
+          <option value="light">Blancos</option>
+          <option value="dark">Negros</option>
+        </select></label>
+      </div>
+      <div class="muted" id="statusNote"></div>
+    </div>
     <label id="scrollRow" hidden title="Solo este dispositivo. También: Alt/Option + rueda sobre su pantalla">Scroll pantalla <input id="screenScroll" type="range" min="0" max="1" step="0.001" value="0"></label>
     <div class="sub" id="videoRow" hidden>
       <div class="muted" id="videoInfo"></div>
